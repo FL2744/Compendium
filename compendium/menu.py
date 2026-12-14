@@ -1,4 +1,4 @@
-"""Interactive terminal interface for the existing SAGE workflow."""
+"""Interactive terminal interface for the existing Compendium workflow."""
 from pathlib import Path
 import re
 
@@ -77,7 +77,7 @@ def choose_model(current=None):
 def menu():
     from .cli import parser, run
     project = None
-    print("\nSAGE — Synthetic Automated Generator of Encyclopedias")
+    print("\nCompendium — A research and encyclopedia builder")
     print("API generation uses your OPENAI_API_KEY and incurs API charges.")
     while True:
         try:
@@ -134,7 +134,7 @@ def menu():
                 if location:
                     candidate = Path(location).expanduser().resolve()
                     if not (candidate / "config.json").exists():
-                        print("No saved SAGE project in this folder. Choose option 1 to create it; an empty folder can be reused.")
+                        print("No saved Compendium project in this folder. Choose option 1 to create it; an empty folder can be reused.")
                         continue
                     config = read(candidate / "config.json")
                     print("Opened: " + config["subject"])
@@ -156,7 +156,7 @@ def menu():
                         run(parser().parse_args(["add", str(project), "--title=" + title,
                                                  "--category=" + category, "--scope=" + scope]))
                     except ValueError as error:
-                        print("SAGE: " + str(error))
+                        print("Compendium: " + str(error))
                         continue
                     if not yes("Add another article"):
                         break
@@ -232,4 +232,4 @@ def menu():
         except KeyboardInterrupt:
             print("\nStopped. Saved progress is retained. Returning to menu.")
         except (ValueError, RuntimeError, OSError, KeyError, TypeError) as error:
-            print("SAGE: " + str(error))
+            print("Compendium: " + str(error))

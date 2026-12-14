@@ -1,7 +1,7 @@
 import copy
 import unittest
-from sage import book
-from sage.citations import without_citations
+from compendium import book
+from compendium.citations import without_citations
 import test_chicago
 
 class NoReferencesTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class NoReferencesTests(unittest.TestCase):
         article['generation_mode']='standard'
         result=book.render(dict(subject='Test'),[article],partial=True,citation_style='none')
         for text in ('Written for the educated layperson', 'PARTIAL DRAFT', 'Generated 2026',
-                     'AI fact-check skipped', 'Back to contents', 'Created with SAGE', '<footer>'):
+                     'AI fact-check skipped', 'Back to contents', 'Created with Compendium', '<footer>'):
             self.assertNotIn(text,result)
         linked=book.render(dict(subject='Test'),[article],partial=True)
         self.assertNotIn('PARTIAL DRAFT',linked)

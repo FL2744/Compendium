@@ -1,4 +1,4 @@
-"""Editable Word export of SAGE's rendered content (optional python-docx)."""
+"""Editable Word export of Compendium's rendered content (optional python-docx)."""
 from html.parser import HTMLParser
 import hashlib
 import os
@@ -10,7 +10,7 @@ def require_docx():
     try:
         import docx
     except ImportError as error:
-        raise RuntimeError('Word export needs python-docx. From the SAGE folder run: '
+        raise RuntimeError('Word export needs python-docx. From the Compendium folder run: '
                            'python3 -m pip install ".[word]"') from error
     return docx
 
@@ -26,7 +26,7 @@ def prepare_entries(entries):
 
 
 def bookmark_name(value):
-    return 'sage_' + hashlib.sha1(value.encode()).hexdigest()[:32]
+    return 'compendium_' + hashlib.sha1(value.encode()).hexdigest()[:32]
 
 
 class WordParser(HTMLParser):
@@ -63,7 +63,7 @@ class WordParser(HTMLParser):
         normal = self.document.styles['Normal'].paragraph_format
         normal.space_after = Pt(0)
         normal.line_spacing = 1.0
-        self.document.core_properties.author = 'SAGE'
+        self.document.core_properties.author = 'Compendium'
         self.document.core_properties.title = ''
         self.stack = []
         self.lists = []

@@ -3,10 +3,10 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from sage import book, entries, ideas
-from sage.cli import parser, run
-from sage.storage import read, save
-from sage.api import API
+from compendium import book, entries, ideas
+from compendium.cli import parser, run
+from compendium.storage import read, save
+from compendium.api import API
 
 
 class FakeAPI:
@@ -27,7 +27,7 @@ class FakeAPI:
 
 class Tests(unittest.TestCase):
     def test_complete_workflow_and_resume(self):
-        with tempfile.TemporaryDirectory() as tmp, patch('sage.cli.API', FakeAPI):
+        with tempfile.TemporaryDirectory() as tmp, patch('compendium.cli.API', FakeAPI):
             p = str(Path(tmp) / 'project')
             run(parser().parse_args(['init', p, '--subject', 'Chemistry', '--count', '1']))
             run(parser().parse_args(['build', p]))
@@ -96,8 +96,8 @@ class Tests(unittest.TestCase):
         api.call.return_value=(dict(paragraphs=['Test preface']),[])
         book.preface(api,dict(subject='AI'),[])
         prompt=api.call.call_args.args[0]
-        for phrase in ('Synthetic Automated Generator of Encyclopedias',
-                       'https://github.com/FL2744/SAGE', 'GitHub issues', 'pull requests',
+        for phrase in ('a research and encyclopedia builder',
+                       'https://github.com/FL2744/Compendium', 'GitHub issues', 'pull requests',
                        'skips a separate AI fact-checking pass'):
             self.assertIn(phrase,prompt)
 

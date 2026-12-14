@@ -5,12 +5,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from sage.api import API
-from sage.cli import parser, run
-from sage.menu import choose_model, menu
-from sage.models import DEFAULT_MODEL
-from sage.storage import read
-from test_sage import FakeAPI
+from compendium.api import API
+from compendium.cli import parser, run
+from compendium.menu import choose_model, menu
+from compendium.models import DEFAULT_MODEL
+from compendium.storage import read
+from test_compendium import FakeAPI
 
 
 class ModelTests(unittest.TestCase):
@@ -40,7 +40,7 @@ class ModelTests(unittest.TestCase):
                 menu()
             after = read(project / 'config.json')
             self.assertEqual(after, dict(before, model='gpt-5.6-terra'))
-            with patch('sage.cli.API', side_effect=FakeAPI) as client:
+            with patch('compendium.cli.API', side_effect=FakeAPI) as client:
                 run(parser().parse_args(['ideas', str(project)]))
                 self.assertEqual(client.call_args.args[0], 'gpt-5.6-terra')
             with self.assertRaises(ValueError):

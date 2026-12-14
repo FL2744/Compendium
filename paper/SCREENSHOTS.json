@@ -1,0 +1,62 @@
+[
+  {
+    "file": "figures/native-project.png",
+    "origin": "Native Compendium 0.1 build 1, live capture",
+    "context": "Libraries & Cultural Memory prepared demonstration project; no model inference",
+    "crop": [
+      0,
+      90,
+      2800,
+      1840
+    ],
+    "edits": "rectangular crop only"
+  },
+  {
+    "file": "figures/native-articles.png",
+    "origin": "Native Compendium 0.1 build 1, live capture",
+    "context": "Libraries & Cultural Memory prepared demonstration project; no model inference",
+    "crop": [
+      0,
+      90,
+      2800,
+      1840
+    ],
+    "edits": "rectangular crop only"
+  },
+  {
+    "file": "figures/native-connection.png",
+    "origin": "Native Compendium 0.1 build 1, live capture",
+    "context": "Libraries & Cultural Memory prepared demonstration project; no model inference",
+    "crop": [
+      0,
+      90,
+      2800,
+      1840
+    ],
+    "edits": "rectangular crop only"
+  },
+  {
+    "file": "figures/native-preface.png",
+    "origin": "Native Compendium 0.1 build 1, live capture",
+    "context": "Libraries & Cultural Memory prepared demonstration project; no model inference",
+    "crop": [
+      0,
+      90,
+      2800,
+      1840
+    ],
+    "edits": "rectangular crop only"
+  },
+  {
+    "file": "figures/native-export.png",
+    "origin": "Native Compendium 0.1 build 1, live capture",
+    "context": "Libraries & Cultural Memory prepared demonstration project; no model inference",
+    "crop": [
+      0,
+      90,
+      2800,
+      1840
+    ],
+    "edits": "rectangular crop only"
+  }
+]

@@ -1,7 +1,7 @@
 """Shared model defaults and validation."""
 import os
 
-DEFAULT_MODEL = "gpt-5.6-luna"
+DEFAULT_MODEL = "gpt-6-luna"
 MODEL_OPTIONS = (
     (DEFAULT_MODEL, "Luna — cost-sensitive workloads"),
     ("gpt-5.6-terra", "Terra — balance intelligence and cost"),

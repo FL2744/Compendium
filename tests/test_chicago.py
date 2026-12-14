@@ -1,7 +1,7 @@
 import unittest
 from html.parser import HTMLParser
-from sage import book
-from sage.citations import Chicago, canonical_url
+from compendium import book
+from compendium.citations import Chicago, canonical_url
 
 class ChicagoTests(unittest.TestCase):
     def article(self):

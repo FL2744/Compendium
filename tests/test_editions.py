@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import test_chicago
-from sage import book
-from sage.menu import menu
-from sage.storage import save
+from compendium import book
+from compendium.menu import menu
+from compendium.storage import save
 
 class EditionTests(unittest.TestCase):
     def test_layouts(self):
@@ -29,13 +29,13 @@ class EditionTests(unittest.TestCase):
             save(Path(tmp)/'config.json',dict(subject='Test',model='test'))
             for choice,edition in enumerate(('web','kindle','no-references','chicago'),1):
                 answers=['2',tmp,'7',str(choice)]+(['n'] if choice==4 else [])+['','','0']
-                with patch('builtins.input',side_effect=answers),patch('sage.cli.run') as run,contextlib.redirect_stdout(io.StringIO()):
+                with patch('builtins.input',side_effect=answers),patch('compendium.cli.run') as run,contextlib.redirect_stdout(io.StringIO()):
                     menu()
                 self.assertEqual(run.call_args.args[0].edition,edition)
                 self.assertTrue(run.call_args.args[0].partial)
 
     def test_cli_partial_defaults_and_complete_override(self):
-        from sage.cli import parser
+        from compendium.cli import parser
         for edition in ('web','kindle','no-references','chicago'):
             args=['export','project','--edition',edition]
             self.assertTrue(parser().parse_args(args).partial)

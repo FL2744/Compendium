@@ -27,7 +27,7 @@ def lock(project):
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise ValueError("Another SAGE process is using this project.")
+            raise ValueError("Another Compendium process is using this project.")
         try:
             yield
         finally:

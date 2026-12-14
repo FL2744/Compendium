@@ -5,11 +5,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from sage import ideas
-from sage.cli import parser, run
-from sage.menu import menu
-from sage.storage import read, save
-from test_sage import FakeAPI
+from compendium import ideas
+from compendium.cli import parser, run
+from compendium.menu import menu
+from compendium.storage import read, save
+from test_compendium import FakeAPI
 
 
 class AddTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class AddTests(unittest.TestCase):
         return run(parser().parse_args(list(argv)))
 
     def test_extend_completed_book_through_menu(self):
-        with tempfile.TemporaryDirectory() as tmp, patch('sage.cli.API', FakeAPI), contextlib.redirect_stdout(io.StringIO()):
+        with tempfile.TemporaryDirectory() as tmp, patch('compendium.cli.API', FakeAPI), contextlib.redirect_stdout(io.StringIO()):
             p = str(Path(tmp) / 'book')
             project = Path(p)
             self.command('init', p, '--subject', 'Test', '--count', '1')
@@ -27,7 +27,7 @@ class AddTests(unittest.TestCase):
             old_html = (project / 'encyclopedia.html').read_bytes()
             answers = ['2', p, '10', 'Qatar', '', 'Geography, society, history', 'y',
                        'Somalia', '', 'Geography and culture', 'n', '0']
-            with patch('builtins.input', side_effect=answers), patch('sage.cli.API') as api:
+            with patch('builtins.input', side_effect=answers), patch('compendium.cli.API') as api:
                 menu()
                 api.assert_not_called()
             self.assertEqual(read(project / 'config.json')['count'], 3)
@@ -70,7 +70,7 @@ class AddTests(unittest.TestCase):
                 if path.name == 'config.json':
                     raise OSError('Simulated interrupted write')
                 save(path, data)
-            with patch('sage.ideas.save', side_effect=interrupted):
+            with patch('compendium.ideas.save', side_effect=interrupted):
                 with self.assertRaises(OSError):
                     self.command('add', tmp, '--title', 'Qatar', '--category', 'Countries', '--scope', 'Overview')
             self.assertTrue((project / '.pending-addition.json').exists())

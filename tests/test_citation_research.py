@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock
-from sage.citation_research import enrich
-from sage.storage import read
+from compendium.citation_research import enrich
+from compendium.storage import read
 
 class ReferenceTests(unittest.TestCase):
     def articles(self):

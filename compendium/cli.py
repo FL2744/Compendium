@@ -17,7 +17,7 @@ def positive(value):
 
 
 def parser():
-    p = argparse.ArgumentParser(description="SAGE — Synthetic Automated Generator of Encyclopedias")
+    p = argparse.ArgumentParser(description="Compendium — A research and encyclopedia builder")
     sub = p.add_subparsers(dest="command", required=False)
     sub.add_parser("menu", help="Open the interactive menu")
     init = sub.add_parser("init", help="Create a project without API calls")
@@ -247,7 +247,7 @@ def main():
         else:
             run(args)
     except (ValueError, RuntimeError, OSError, KeyError, TypeError) as error:
-        print("SAGE: " + str(error), file=sys.stderr)
+        print("Compendium: " + str(error), file=sys.stderr)
         sys.exit(1)
     except KeyboardInterrupt:
         print("\nStopped. Saved progress is retained; rerun to resume.", file=sys.stderr)

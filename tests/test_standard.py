@@ -4,9 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from sage import entries, book
-from sage.cli import parser, run, accepted, load_ideas
-from test_sage import FakeAPI
+from compendium import entries, book
+from compendium.cli import parser, run, accepted, load_ideas
+from test_compendium import FakeAPI
 CONFIG = dict(subject='Test', guidance='', domains=[], min_words=500, max_words=800)
 IDEA = dict(id='e0001', title='Test', category='Basics', scope='Overview')
 
@@ -26,7 +26,7 @@ class StandardTests(unittest.TestCase):
             result = entries.generate(api, Path(tmp), config, IDEA)
             self.assertEqual(api.calls, 2)
             self.assertFalse(result['review']['passed'])
-            from sage.storage import save
+            from compendium.storage import save
             save(Path(tmp) / 'entries/e0001.json', result)
             self.assertEqual(len(accepted(Path(tmp), CONFIG, [IDEA])), 1)
             html = book.render(config, [result], partial=True)

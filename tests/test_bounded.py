@@ -4,16 +4,16 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from sage import entries
-from sage.cli import parser, run
-from sage.storage import read, save
-from test_sage import FakeAPI
+from compendium import entries
+from compendium.cli import parser, run
+from compendium.storage import read, save
+from test_compendium import FakeAPI
 IDEA = dict(id='e0001', title='Test', category='Basics', scope='Overview')
 
 
 class BoundedTests(unittest.TestCase):
     def test_build_skips_failure_exports_and_can_explicitly_retry(self):
-        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), patch('sage.cli.API', FakeAPI):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), patch('compendium.cli.API', FakeAPI):
             p = Path(tmp)
             def command(*args):
                 run(parser().parse_args(list(args)))
@@ -26,7 +26,7 @@ class BoundedTests(unittest.TestCase):
                 if idea['id'] == 'e0001':
                     raise entries.EntryFailure(['Unsupported'], p / 'reviews/e0001.json')
                 return original(api, project, config, idea)
-            with patch('sage.cli.entries.generate', side_effect=generate):
+            with patch('compendium.cli.entries.generate', side_effect=generate):
                 command('build', tmp)
                 self.assertEqual(calls, ['e0001', 'e0002'])
                 command('build', tmp)
