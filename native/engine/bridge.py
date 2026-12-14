@@ -45,10 +45,12 @@ def snapshot(project):
     return dict(path=str(project),config=config,items=items,preface='\n\n'.join(intro.get('paragraphs',[])))
 
 def execute(req):
-    action=req['action']; key=req.get('key','');provider=req.get('provider','OpenAI')
+    action=req['action']; key=req.get('key','');provider='OpenAI'
+    if req.get('provider', 'OpenAI') != 'OpenAI':
+        raise ValueError('The native app supports OpenAI only. Reopen the project and enter an OpenAI key.')
     if action=='models':
         import urllib.request
-        endpoint='https://llm-api.arc.vt.edu/api/v1/models' if provider=='VT ARC' else 'https://api.openai.com/v1/models'
+        endpoint='https://api.openai.com/v1/models'
         request=urllib.request.Request(endpoint,headers={'Authorization':'Bearer '+key})
         with urllib.request.urlopen(request,timeout=30) as response: data=json.load(response)
         return dict(models=sorted(m['id'] for m in data['data']))

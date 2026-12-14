@@ -4,7 +4,7 @@
 
 A native macOS workspace for planning, researching, editing, and publishing encyclopedias and subject guides. Compendium uses a bundled Python engine, with a SwiftUI interface and native text editors.
 
-**[Download Compendium 0.1.1](https://github.com/FL2744/Compendium/releases/tag/v0.1.1)** — Apple silicon, macOS 15 or later. The app is Developer ID signed and Apple notarized. Download the ZIP, extract it, and move **Compendium.app** to Applications. Python does not need to be installed.
+**[Download Compendium 0.1.2](https://github.com/FL2744/Compendium/releases/tag/v0.1.2)** — Apple silicon, macOS 15 or later. The app is Developer ID signed and Apple notarized. Download the ZIP, extract it, and move **Compendium.app** to Applications. Python does not need to be installed.
 
 Technical paper (version 0.1 architecture): [PDF](paper/Compendium.pdf) · [Markdown](paper/Compendium.md) · [LaTeX](paper/Compendium.tex) · [Source bundle](paper/Compendium-Source.zip)
 
@@ -12,11 +12,13 @@ Technical paper (version 0.1 architecture): [PDF](paper/Compendium.pdf) · [Mark
 
 - Plan a volume from a subject, entry count, source domains, and editorial guidance.
 - Add and refine entry titles, categories, and scopes.
-- Research sources, generate articles in bounded batches, and resume saved work.
+- Research sources, generate a limited batch or all remaining articles in one run, and resume saved work.
 - Edit paragraphs and synopses in native text views; inspect their source links.
 - Generate or revise a preface tied to the current articles.
 - Export HTML or Word in web, Kindle-oriented, reading, and Chicago editions.
-- Use your own OpenAI or Virginia Tech ARC key, with optional local dotfile storage.
+- Use your own OpenAI key, with optional local dotfile storage.
+
+*The screenshots below show the original 0.1 interface; version 0.1.2 adds all-articles generation and updates the progress counter.*
 
 ![Compendium article editor with source links](paper/figures/native-articles.png)
 
@@ -25,8 +27,8 @@ Technical paper (version 0.1 architecture): [PDF](paper/Compendium.pdf) · [Mark
 ## Start a volume
 
 1. Open **Project**, enter a subject, set the target count and approximate article length, and write editorial guidance. Create a project folder.
-2. In **Connection**, choose OpenAI or Virginia Tech ARC and enter your key. Choose an available model.
-3. Generate the article plan, refine its entries, and use **Build / Resume** or generate a selected article. Start with a small batch.
+2. In **Connection**, enter your OpenAI key. Choose an available model.
+3. Generate the article plan, refine its entries, and use **Build / Resume** or generate a selected article. Choose a batch size or enable **All remaining articles** and click **Generate all / Resume**. The all-articles option works through pending entries sequentially, retaining completed articles; enable **Retry skipped entries** to include previous failures.
 4. Review articles and their sources. Paragraphs retain trailing source identifiers such as `[1, 2]`; every paragraph must cite known sources, with at least two sources used overall.
 5. Generate or edit the preface, then choose an export format and edition.
 
@@ -36,17 +38,13 @@ Technical paper (version 0.1 architecture): [PDF](paper/Compendium.pdf) · [Mark
 
 ## API connection and keys
 
-OpenAI uses the Responses API with hosted web search. Its default model ID is **gpt-6-luna**. VT ARC uses Chat Completions and defaults to **gpt-oss-120b**. Model availability depends on your account; the app can fetch available IDs, and you can enter another supported model manually.
+OpenAI uses the Responses API with hosted web search. Its default model ID is **gpt-6-luna**. Model availability depends on your account; the app can fetch available IDs, and you can enter another supported model manually. The native app supports OpenAI only. Older ARC projects keep their articles and plans, and switch to OpenAI with the default model when opened.
 
-ARC research uses a separate public-web retrieval adapter: it searches Yahoo, DuckDuckGo, and Brave in sequence, downloads readable source pages, and supplies their text to ARC. If too few pages are readable, it uses Wikipedia search to discover cited source URLs and retrieves those underlying pages. Search snippets and model-invented URLs are not accepted as evidence. General discovery attempts at most 24 pages; the reference fallback extends the total limit to 48, retaining at most five readable sources. Activity reports search failures, blocked pages, domain exclusions, and readable-source counts. It requires at least two readable sources for article research. Website restrictions or unavailable search results can prevent generation; the app reports the failure and retains completed entries. OpenAI's hosted-search route is separate.
+Keys can stay in memory or be saved explicitly to **`~/.compendium-credentials.json`**. This is a plaintext dotfile with owner-only permissions, storing your OpenAI key. The app does not use Keychain. Keys are excluded from project files and are not passed as command-line arguments. **Load saved key**, **Save to dotfile**, and **Forget saved key** make storage explicit.
 
-Keys can stay in memory or be saved explicitly to **`~/.compendium-credentials.json`**. This is a plaintext dotfile with owner-only permissions, containing separate keys for each provider. The app does not use Keychain. Keys are excluded from project files and are not passed as command-line arguments. **Load saved key**, **Save to dotfile**, and **Forget saved key** make storage explicit.
+Generation sends your subject, guidance, drafts, and evidence to OpenAI. Editing and ordinary exports work without API calls. OpenAI requests use `store=false`; provider data policies still apply.
 
-Generation sends your subject, guidance, drafts, and evidence to the selected provider. ARC research also sends queries to public search services and fetches source websites. Editing and ordinary exports work without API calls. OpenAI requests use `store=false`; provider data policies still apply.
-
-![VT ARC connection controls](paper/figures/native-connection.png)
-
-*Figure 3. Provider, model, credential storage, and data flow are visible in Connection.*
+The Connection panel provides OpenAI model selection and explicit controls for local credential storage.
 
 ## Exports
 
@@ -73,7 +71,7 @@ Each article receives at most two structural drafting attempts. Failures are sav
 
 **Ready means saved, not fact-checked.** The standard workflow validates citation structure but skips a separate AI fact-checking pass. Word limits are guidance. Read the sources, check factual support, assess coverage and bias, and edit before publishing. Batch and lookup limits bound work, not dollar cost.
 
-The 0.1.1 release passed 58 Python tests, four Swift credential tests, and packaged exports for all eight edition/format combinations. Provider behavior was tested with controlled responses, not live paid inference. Live source retrieval was verified separately from model inference. A complete live ARC generation run remains unverified. All 60 bundled Mach-O binaries were audited for arm64 and macOS 15 deployment targets; the app was not tested on a physical macOS 15 machine.
+Version 0.1.2 passed 59 Python tests and eight Swift tests, including all-articles argument handling and legacy ARC project migration. The preceding release also verified packaged exports for all eight edition/format combinations. Provider behavior was tested with controlled responses, not live paid inference. Live source retrieval was verified separately from model inference. Native ARC support was removed in version 0.1.2. All 60 bundled Mach-O binaries were audited for arm64 and macOS 15 deployment targets; the app was not tested on a physical macOS 15 machine.
 
 ## Terminal interface
 

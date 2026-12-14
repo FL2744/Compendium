@@ -48,13 +48,16 @@ struct MainView:View {
    Button("Open project…",systemImage:"folder"){s.openProject()}.disabled(s.busy)
    Button("New project",systemImage:"plus"){s.newProject()}.disabled(s.busy)
    Button("Show project files",systemImage:"folder.badge.gearshape"){s.revealProject()}.disabled(s.path.isEmpty)
-   Divider();Caption(title:"Progress");Text("\(s.ready)").font(.system(size:42,weight:.light,design:.serif));Text("of \(s.config.count) articles ready").foregroundStyle(.secondary)
+   Divider();Caption(title:"Progress");Text("\(s.ready)").font(.system(size:42,weight:.light,design:.default));Text("of \(s.config.count) articles ready").foregroundStyle(.secondary)
    ProgressView(value:Double(s.ready),total:Double(max(1,s.config.count)))
    Text("\(s.items.count) planned · \(s.items.filter{$0.status=="Skipped"}.count) skipped").font(.caption).foregroundStyle(.secondary)
-   Divider();Stepper("Batch: \(s.batch) articles",value:$s.batch,in:1...10000).disabled(s.busy)
+   Divider()
+   Toggle("All remaining articles",isOn:$s.allRemaining).font(.caption).disabled(s.busy)
+   if !s.allRemaining {Stepper("Batch: \(s.batch) articles",value:$s.batch,in:1...10000).disabled(s.busy)}
+   Text(s.allRemaining ? "Generate every pending article in one run. Completed articles are kept." : "Generate a limited batch, then resume.").font(.caption).foregroundStyle(.secondary)
    Toggle("Retry skipped entries",isOn:$s.retrySkipped).font(.caption).disabled(s.busy)
    if s.busy {Button("Stop after saved work",systemImage:"stop.fill"){s.stop()}.buttonStyle(Primary())}
-   else {Button("Build / Resume",systemImage:"arrow.right"){s.generate("build")}.buttonStyle(Primary()).disabled(s.path.isEmpty)}
+   else {Button(s.allRemaining ? "Generate all / Resume":"Build / Resume",systemImage:"arrow.right"){s.generate("build")}.buttonStyle(Primary()).disabled(s.path.isEmpty)}
    Spacer();Text("PYTHON ENGINE\nLOCAL PROJECTS + RECOVERY").font(.system(size:9,design:.monospaced)).foregroundStyle(.secondary)
   }.padding(20).frame(width:230).frame(maxHeight:.infinity).buttonStyle(.plain)
  }
@@ -76,17 +79,17 @@ struct MainView:View {
  var connection:some View {
   ScrollView{VStack(alignment:.leading,spacing:18){Text("Your key. Your research.").font(.title.weight(.semibold))
    Panel(title:"API connection"){
-    Picker("Provider",selection:Binding(get:{s.provider},set:{s.changeProvider($0)})){Text("OpenAI").tag("OpenAI");Text("Virginia Tech ARC").tag("VT ARC")}.pickerStyle(.segmented)
+    Text("OpenAI").font(.headline)
     SecureField("Personal API key",text:$s.key).textFieldStyle(.roundedBorder)
     HStack{Button("Load saved key"){s.loadKey()};Button("Save to dotfile"){s.saveKey()}.disabled(s.key.isEmpty);Button("Forget saved key"){s.forgetKey()}}
-    Text("Optional plaintext storage in ~/.compendium-credentials.json, with owner-only permissions. Separate keys for each provider. No Keychain. Keys are excluded from projects.").font(.caption).foregroundStyle(.secondary)
+    Text("Optional plaintext storage in ~/.compendium-credentials.json, with owner-only permissions. No Keychain. Keys are excluded from projects.").font(.caption).foregroundStyle(.secondary)
    }
    Panel(title:"Model + research"){
     Field(title:"Model ID",value:$s.config.model)
     HStack{Button("Fetch available models"){s.run(["action":"models"])}.disabled(s.key.isEmpty);if !s.models.isEmpty{Picker("Available models",selection:$s.config.model){Text(s.config.model).tag(s.config.model);ForEach(s.models.filter{$0 != s.config.model},id:\.self){Text($0).tag($0)}}}}
-    Text(s.provider=="OpenAI" ? "OpenAI uses the Responses API with hosted web search. Default: gpt-6-luna. Select a model with web search and structured-output support.":"ARC uses Chat Completions. Compendium searches public web services and retrieves readable pages separately, then supplies those sources to ARC. Search availability and source access can vary.").foregroundStyle(.secondary)
+    Text("OpenAI uses the Responses API with hosted web search. Default: gpt-6-luna. Select a model with web search and structured-output support.").foregroundStyle(.secondary)
    }
-   Panel(title:"Data flow"){Text("Generation sends your subject, guidance, sources, and drafts to the selected model provider. ARC research also sends search queries to public search services and fetches source websites. Local editing and ordinary exports need no API call.")}
+   Panel(title:"Data flow"){Text("Generation sends your subject, guidance, sources, and drafts to OpenAI. Local editing and ordinary exports need no API call.")}
   }.disabled(s.busy)}
  }
  var articles:some View {

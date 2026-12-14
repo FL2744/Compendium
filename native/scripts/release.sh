@@ -12,5 +12,5 @@ xcrun stapler staple dist/Compendium.app
 xcrun stapler validate dist/Compendium.app
 codesign --verify --deep --strict dist/Compendium.app
 spctl --assess --type execute --verbose=2 dist/Compendium.app
-ditto -c -k --sequesterRsrc --keepParent dist/Compendium.app release/Compendium-0.1.1-macOS-arm64.zip
-(cd release && shasum -a 256 Compendium-0.1.1-macOS-arm64.zip > SHA256SUMS.txt)
+ditto -c -k --sequesterRsrc --keepParent dist/Compendium.app release/Compendium-0.1.2-macOS-arm64.zip
+(cd release && shasum -a 256 Compendium-0.1.2-macOS-arm64.zip > SHA256SUMS.txt)

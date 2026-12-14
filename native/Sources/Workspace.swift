@@ -6,6 +6,12 @@ struct Config: Codable {
  var subject = "", count = 30, min_words = 500, max_words = 800
  var model = "gpt-6-luna", guidance = "", domains: [String] = []
  var provider: String? = "OpenAI"
+ func forNativeApp() -> Config {
+  var value = self
+  if value.provider == "VT ARC" { value.model = "gpt-6-luna" }
+  value.provider = "OpenAI"
+  return value
+ }
 }
 struct Source: Codable, Identifiable { var id: Int; var url: String; var title: String }
 struct Entry: Codable, Identifiable {
@@ -18,7 +24,7 @@ struct Snapshot: Codable { var path: String; var config: Config; var items: [Ent
  @Published var items: [Entry] = []
  @Published var path = ""
  @Published var section = "Project"
- @Published var provider = "OpenAI"
+ let provider = "OpenAI"
  @Published var key = ""
  @Published var models: [String] = []
  @Published var selectedID: String?
@@ -37,6 +43,7 @@ struct Snapshot: Codable { var path: String; var config: Config; var items: [Ent
  @Published var log = ""
  @Published var appearance = "Light"
  @Published var batch = 5
+ @Published var allRemaining = false
  @Published var retrySkipped = false
  @Published var edition = "web"
  @Published var outputFormat = "html"
@@ -86,8 +93,7 @@ struct Snapshot: Codable { var path: String; var config: Config; var items: [Ent
  func generate(_ command: String, selectedOnly: Bool = false) {
   guard canLeave() else{return}
   guard !key.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty else {error="Enter or load your \(provider) API key in Connection.";section="Connection";return}
-  var args=[command]
-  if command == "generate" || command == "build" { args += ["--limit",String(batch)];if retrySkipped {args.append("--retry-skipped")};if selectedOnly,let id=selectedID { args += ["--entry",id] } }
+  let args=GenerationRequest.arguments(command:command,batch:batch,allRemaining:allRemaining,retrySkipped:retrySkipped,entry:selectedOnly ? selectedID:nil)
   dirty=false;saveSettings { [weak self] in self?.run(["action":"command","args":args]) }
  }
  func addEntry() {
@@ -109,7 +115,6 @@ struct Snapshot: Codable { var path: String; var config: Config; var items: [Ent
  func loadGuidance() {
   let p=NSOpenPanel();p.allowedContentTypes=[.plainText];if p.runModal() == .OK,let u=p.url { do{config.guidance=try String(contentsOf:u,encoding:.utf8)}catch{self.error=error.localizedDescription} }
  }
- func changeProvider(_ value:String) { guard provider != value else{return};provider=value;key="";models=[];config.model=value == "OpenAI" ? "gpt-6-luna":"gpt-oss-120b" }
  func saveKey() { do {try credentials.save(key.trimmingCharacters(in:.whitespacesAndNewlines),provider:provider);status="Key saved to ~/.compendium-credentials.json"}catch{self.error=error.localizedDescription} }
  func loadKey() { do {key=try credentials.load(provider:provider) ?? "";status=key.isEmpty ? "No saved key for \(provider).":"Key loaded."}catch{self.error=error.localizedDescription} }
  func forgetKey() {do {try credentials.remove(provider:provider);key="";status="Saved key removed."}catch{self.error=error.localizedDescription} }
@@ -118,9 +123,8 @@ struct Snapshot: Codable { var path: String; var config: Config; var items: [Ent
  func apply(_ value: [String:Any]) {
   if let list=value["models"] as? [String] {models=list;status="Loaded \(list.count) models.";return}
   guard let data=try? JSONSerialization.data(withJSONObject:value),let snap=try? JSONDecoder().decode(Snapshot.self,from:data) else{return}
-  if let saved=snap.config.provider, saved != provider {provider=saved;key="";models=[]}
-  path=snap.path;config=snap.config;items=snap.items;preface=snap.preface;savedPreface=snap.preface;domains=config.domains.joined(separator:", ");dirty=false
-  // Provider is selected independently so legacy projects can use either API.
+  path=snap.path;config=snap.config.forNativeApp();items=snap.items;preface=snap.preface;savedPreface=snap.preface;domains=config.domains.joined(separator:", ");dirty=false
+  // Older ARC projects retain their content and use OpenAI for future generation.
   UserDefaults.standard.set(path,forKey:"lastProject")
   if let e=selected ?? items.first {choose(e)}
   status="\(ready) of \(config.count) articles ready · \(items.count) planned"
@@ -158,5 +162,17 @@ struct Snapshot: Codable { var path: String; var config: Config; var items: [Ent
     }
    }
   }catch{self.error=error.localizedDescription;busy=false}
+ }
+}
+
+enum GenerationRequest {
+ static func arguments(command: String, batch: Int, allRemaining: Bool, retrySkipped: Bool, entry: String? = nil) -> [String] {
+  var args = [command]
+  if command == "generate" || command == "build" {
+   if let entry { args += ["--entry", entry] }
+   else if !allRemaining { args += ["--limit", String(batch)] }
+   if retrySkipped { args.append("--retry-skipped") }
+  }
+  return args
  }
 }

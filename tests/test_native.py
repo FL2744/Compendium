@@ -60,5 +60,8 @@ class NativeTests(unittest.TestCase):
    self.assertNotIn('never-save-me',''.join(f.read_text() for f in p.rglob('*.json')))
  def test_model_discovery_provider_endpoint(self):
   with patch('urllib.request.urlopen',return_value=io.BytesIO(b'{"data":[{"id":"z"},{"id":"a"}]}')) as send:
-   self.assertEqual(bridge.execute(dict(action='models',provider='VT ARC',key='test'))['models'],['a','z'])
-  self.assertTrue(send.call_args.args[0].full_url.endswith('/api/v1/models'))
+   self.assertEqual(bridge.execute(dict(action='models',provider='OpenAI',key='test'))['models'],['a','z'])
+  self.assertEqual(send.call_args.args[0].full_url,'https://api.openai.com/v1/models')
+ def test_native_bridge_rejects_arc(self):
+  with self.assertRaisesRegex(ValueError,'OpenAI only'):
+   bridge.execute(dict(action='models',provider='VT ARC',key='test'))
