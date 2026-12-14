@@ -4,9 +4,9 @@
 
 A native macOS workspace for planning, researching, editing, and publishing encyclopedias and subject guides. Compendium uses a bundled Python engine, with a SwiftUI interface and native text editors.
 
-**[Download Compendium 0.1](https://github.com/FL2744/Compendium/releases/tag/v0.1)** — Apple silicon, macOS 15 or later. The app is Developer ID signed and Apple notarized. Download the ZIP, extract it, and move **Compendium.app** to Applications. Python does not need to be installed.
+**[Download Compendium 0.1.1](https://github.com/FL2744/Compendium/releases/tag/v0.1.1)** — Apple silicon, macOS 15 or later. The app is Developer ID signed and Apple notarized. Download the ZIP, extract it, and move **Compendium.app** to Applications. Python does not need to be installed.
 
-Technical paper: [PDF](paper/Compendium.pdf) · [Markdown](paper/Compendium.md) · [LaTeX](paper/Compendium.tex) · [Source bundle](paper/Compendium-Source.zip)
+Technical paper (version 0.1 architecture): [PDF](paper/Compendium.pdf) · [Markdown](paper/Compendium.md) · [LaTeX](paper/Compendium.tex) · [Source bundle](paper/Compendium-Source.zip)
 
 ## A reference work you can revise
 
@@ -38,7 +38,7 @@ Technical paper: [PDF](paper/Compendium.pdf) · [Markdown](paper/Compendium.md) 
 
 OpenAI uses the Responses API with hosted web search. Its default model ID is **gpt-6-luna**. VT ARC uses Chat Completions and defaults to **gpt-oss-120b**. Model availability depends on your account; the app can fetch available IDs, and you can enter another supported model manually.
 
-ARC research uses a separate public-web retrieval adapter: it searches public search services, downloads readable source pages, and supplies their text to ARC. It requires at least two readable sources for article research. Website restrictions or unavailable search results can prevent generation; the app reports the failure and retains completed entries. OpenAI's hosted-search route is separate.
+ARC research uses a separate public-web retrieval adapter: it searches Yahoo, DuckDuckGo, and Brave in sequence, downloads readable source pages, and supplies their text to ARC. If too few pages are readable, it uses Wikipedia search to discover cited source URLs and retrieves those underlying pages. Search snippets and model-invented URLs are not accepted as evidence. General discovery attempts at most 24 pages; the reference fallback extends the total limit to 48, retaining at most five readable sources. Activity reports search failures, blocked pages, domain exclusions, and readable-source counts. It requires at least two readable sources for article research. Website restrictions or unavailable search results can prevent generation; the app reports the failure and retains completed entries. OpenAI's hosted-search route is separate.
 
 Keys can stay in memory or be saved explicitly to **`~/.compendium-credentials.json`**. This is a plaintext dotfile with owner-only permissions, containing separate keys for each provider. The app does not use Keychain. Keys are excluded from project files and are not passed as command-line arguments. **Load saved key**, **Save to dotfile**, and **Forget saved key** make storage explicit.
 
@@ -73,7 +73,7 @@ Each article receives at most two structural drafting attempts. Failures are sav
 
 **Ready means saved, not fact-checked.** The standard workflow validates citation structure but skips a separate AI fact-checking pass. Word limits are guidance. Read the sources, check factual support, assess coverage and bias, and edit before publishing. Batch and lookup limits bound work, not dollar cost.
 
-The release passed 53 Python tests, four Swift credential tests, and packaged exports for all eight edition/format combinations. Provider behavior was tested with controlled responses, not live paid inference. Public retrieval smoke checks encountered unavailable results and HTTP 403 responses; a complete live ARC research run remains unverified. All 60 bundled Mach-O binaries were audited for arm64 and macOS 15 deployment targets; the app was not tested on a physical macOS 15 machine.
+The 0.1.1 release passed 58 Python tests, four Swift credential tests, and packaged exports for all eight edition/format combinations. Provider behavior was tested with controlled responses, not live paid inference. Live source retrieval was verified separately from model inference. A complete live ARC generation run remains unverified. All 60 bundled Mach-O binaries were audited for arm64 and macOS 15 deployment targets; the app was not tested on a physical macOS 15 machine.
 
 ## Terminal interface
 
